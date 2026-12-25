@@ -211,3 +211,7 @@ html[data-theme='dark'] #venture-aangan { background: #20382c; }
 html[data-theme='dark'] #venture-raha { background: #392d2a; }
 html[data-theme='dark'] #venture-qaisariyah { background: #34382a; }
 html[data-theme='dark'] #venture-finance { background: #20383a; }
+
+/* Press feedback */
+.button:active, .header-contact:active, .theme-button:active, .menu-button:active { transform: scale(.97); transition-duration: .1s; }
+@media (prefers-reduced-motion: reduce) { .button:active, .header-contact:active, .theme-button:active, .menu-button:active { transform: none; opacity: .8; } }
