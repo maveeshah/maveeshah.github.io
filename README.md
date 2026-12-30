@@ -1,22 +1,14 @@
-# Ameer Muavia Shah — portfolio
+# maveeshah.github.io
 
-Source for [maveeshah.github.io](https://maveeshah.github.io), a static portfolio covering my engineering experience, skills, personal ventures, and selected project work.
+Source for [maveeshah.github.io](https://maveeshah.github.io). One static page, no build step. Pushing to `main` publishes it.
 
-## Pages
+- `index.html`: all the content
+- `styles.css`: light and dark colours, layout
+- `script.js`: draws the thread and straightens it on scroll
+- `about.html`, `projects.html`, `contact.html`: redirects for old links
+- `resume.pdf`: replace the file and keep the name to update the résumé
+- `share.png`: the preview image for shared links
 
-- `index.html` — introduction, practice areas, ventures, and career overview
-- `about.html` — detailed work history and skills
-- `projects.html` — ventures and Frappe/ERPNext case studies
-- `contact.html` — contact links and résumé download
+The typeface is Familjen Grotesk, under the licence in `fonts/OFL.txt`.
 
-The four pages share `styles.css` and `script.js`. Case studies are loaded from `projects.json`; update that file to add or edit a case study. `resume.pdf` is linked from the header, About, and Contact pages.
-
-## Preview locally
-
-```bash
-python3 -m http.server 8000
-```
-
-Open <http://localhost:8000>. A local server is needed because the Projects page fetches `projects.json`.
-
-The site has no build step. Push to the repository's `main` branch to publish through GitHub Pages.
+Preview with `python3 -m http.server 8000`, then open <http://localhost:8000>.

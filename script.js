@@ -1,116 +1,49 @@
-const root = document.documentElement;
-const savedTheme = localStorage.getItem('portfolio-theme');
-if (savedTheme === 'dark' || savedTheme === 'light') root.dataset.theme = savedTheme;
-
-const themeButton = document.getElementById('theme-button');
-const menuButton = document.getElementById('menu-button');
-const siteNav = document.getElementById('site-nav');
-const year = document.getElementById('year');
-if (year) year.textContent = new Date().getFullYear();
-
-function updateThemeLabel() {
-  if (!themeButton) return;
-  themeButton.setAttribute('aria-label', `Switch to ${root.dataset.theme === 'dark' ? 'light' : 'dark'} theme`);
-  themeButton.textContent = root.dataset.theme === 'dark' ? '☀' : '☾';
-}
-updateThemeLabel();
-themeButton?.addEventListener('click', () => {
-  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-  localStorage.setItem('portfolio-theme', root.dataset.theme);
-  updateThemeLabel();
-});
-
-menuButton?.addEventListener('click', () => {
-  const open = siteNav.classList.toggle('open');
-  menuButton.setAttribute('aria-expanded', String(open));
-  menuButton.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-  menuButton.textContent = open ? '×' : '☰';
-});
-siteNav?.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
-  siteNav.classList.remove('open');
-  menuButton?.setAttribute('aria-expanded', 'false');
-  menuButton?.setAttribute('aria-label', 'Open menu');
-  if (menuButton) menuButton.textContent = '☰';
-}));
-
-const projectGrid = document.getElementById('project-grid');
-const projectDetails = document.getElementById('project-details');
-
-function el(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text) node.textContent = text;
-  return node;
-}
-
-function renderProject(slug, project, index) {
-  const id = `case-${slug}`;
-  const title = project.title?.replace(/ \(Frappe App\)$/, '') || slug;
-  const summary = project.description || '';
-  const card = el('a', 'project-card');
-  card.href = `#${id}`;
-  card.append(el('span', 'project-number', String(index + 1).padStart(2, '0') + ' / CASE STUDY'));
-  card.append(el('h3', '', title));
-  card.append(el('p', '', summary.length > 170 ? summary.slice(0, 167).trimEnd() + '…' : summary));
-  const tags = el('div', 'tag-row');
-  (project.technologies || []).slice(0, 3).forEach(tech => tags.append(el('span', 'tag', tech)));
-  card.append(tags);
-  projectGrid.append(card);
-
-  const detail = el('article', 'project-details');
-  detail.id = id;
-  detail.hidden = true;
-  detail.append(el('p', 'kicker', project.role || 'Engineering work'));
-  detail.append(el('h3', '', title));
-  detail.append(el('p', '', summary));
-  if (Array.isArray(project.keyResults) && project.keyResults.length) {
-    const list = el('ul');
-    project.keyResults.slice(0, 5).forEach(result => list.append(el('li', '', result)));
-    detail.append(list);
+// One thread: tangled in the hero, pulled straight as you scroll.
+// `u` is how tangled it is, from 1 (knotted) to 0 (a straight line).
+function threadPath(w, h, u, centre) {
+  const n = 700;
+  const r = Math.min(w * 0.17, h * 0.34);
+  const y0 = h * 0.5;
+  const pts = [];
+  for (let i = 0; i <= n; i++) {
+    const s = i / n;
+    const d = (s - 0.5) / 0.24;
+    const e = Math.exp(-d * d * d * d) * u;
+    const a = s * Math.PI * 2 * 12;
+    const x = -20 + (centre * w + 20) * Math.min(1, s * 2) + (w + 20 - centre * w) * Math.max(0, s * 2 - 1);
+    pts.push([
+      x + e * r * (1.05 * Math.sin(a) + 0.5 * Math.sin(a * 0.43 + 1.1)),
+      y0 + e * r * (0.85 * Math.cos(a * 1.27 + 0.6) + 0.42 * Math.sin(a * 0.61)),
+    ]);
   }
-  const detailTags = el('div', 'tag-row');
-  (project.technologies || []).slice(0, 6).forEach(tech => detailTags.append(el('span', 'tag', tech)));
-  detail.append(detailTags);
-  if (project.githubLink && project.githubLink !== '#') {
-    const source = el('a', 'text-link', 'View source ↗');
-    source.href = project.githubLink;
-    source.target = '_blank';
-    source.rel = 'noopener noreferrer';
-    detail.append(source);
-  }
-  const close = el('button', 'button button-secondary', 'Close case study');
-  close.type = 'button';
-  close.addEventListener('click', () => {
-    detail.hidden = true;
-    history.replaceState(null, '', '#case-study-list');
-    projectGrid.scrollIntoView({ behavior: 'smooth' });
-  });
-  detail.append(close);
-  card.addEventListener('click', event => {
-    event.preventDefault();
-    projectDetails.querySelectorAll('.project-details').forEach(item => { item.hidden = true; });
-    detail.hidden = false;
-    history.replaceState(null, '', `#${id}`);
-    detail.scrollIntoView({ behavior: 'smooth' });
-  });
-  projectDetails.append(detail);
+  return 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L');
 }
 
-if (projectGrid && projectDetails) {
-  fetch('projects.json')
-    .then(response => {
-      if (!response.ok) throw new Error('Project data unavailable');
-      return response.json();
-    })
-    .then(data => {
-      projectGrid.replaceChildren();
-      Object.entries(data).forEach(([slug, project], index) => renderProject(slug, project, index));
-      if (location.hash.startsWith('#case-')) {
-        const selected = document.getElementById(location.hash.slice(1));
-        if (selected) { selected.hidden = false; selected.scrollIntoView(); }
-      }
-    })
-    .catch(() => {
-      projectGrid.replaceChildren(el('p', 'small-lead', 'Project summaries are temporarily unavailable. You can explore my public code on GitHub.'));
-    });
+if (typeof document !== 'undefined') {
+  const svg = document.querySelector('.thread');
+  const path = svg.querySelector('path');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let queued = false;
+
+  function draw() {
+    queued = false;
+    const w = svg.clientWidth;
+    const h = svg.clientHeight;
+    const box = svg.getBoundingClientRect();
+    const top = box.top + scrollY;
+    // Fully straight by the time the thread is about to leave the screen.
+    const travelled = still.matches ? 0 : Math.min(1, Math.max(0, scrollY / (top + h * 0.35)));
+    const u = 1 - travelled * travelled * (3 - 2 * travelled);
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    path.setAttribute('d', threadPath(w, h, u, w < 700 ? 0.5 : 0.62));
+  }
+  function queue() {
+    if (!queued) { queued = true; requestAnimationFrame(draw); }
+  }
+  draw();
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue);
+  still.addEventListener('change', queue);
+} else {
+  module.exports = { threadPath };
 }
